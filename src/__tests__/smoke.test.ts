@@ -1,18 +1,18 @@
 // src/__tests__/smoke.test.ts
 // SCENARIO->INPUT->EXPECTED
-// scenario: package is importable and exports an empty namespace
+// scenario: package is importable and exposes a non-empty public surface
 // input:    `import * from '../index.js'`
-// expected: import succeeds, named export count is 0
+// expected: import succeeds, named export count > 0
 
 import { describe, expect, it } from 'vitest';
 import * as mod from '../index.js';
 
 describe('package smoke', () => {
-  it('exports an importable module', () => {
+  it('exports an importable module with a non-empty surface', () => {
     // INPUT: imported module
-    // EXPECTED: object with no enumerable named exports yet
+    // EXPECTED: object with named exports populated by T27
     expect(mod).toBeDefined();
-    expect(Object.keys(mod)).toHaveLength(0);
+    expect(Object.keys(mod).length).toBeGreaterThan(0);
   });
 });
 
