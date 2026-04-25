@@ -1,0 +1,37 @@
+{
+  "name": "@kolosochek/reactor-core",
+  "version": "0.1.0",
+  "description": "Pure Idea-executor: listens to incoming Ideas and returns Solutions. Adapter-driven.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" },
+    "./types": { "import": "./dist/types/index.js", "types": "./dist/types/index.d.ts" },
+    "./repositories": { "import": "./dist/repositories/index.js", "types": "./dist/repositories/index.d.ts" },
+    "./llm/openrouter": { "import": "./dist/llm/openrouter.js", "types": "./dist/llm/openrouter.d.ts" }
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "peerDependencies": {
+    "@augceo/agent": "*"
+  },
+  "dependencies": {
+    "json5": "^2.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0",
+    "zod": "^3.22.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
