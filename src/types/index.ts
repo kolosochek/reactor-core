@@ -43,3 +43,9 @@ export type {
   LLMCompletionRequest,
   LLMCompletionResponse,
 } from './llm.js';
+
+export type { Lesson, LessonsQuery } from './lessons.js';
+
+export type { ExperienceRecord, ExperienceOutcome, ExperienceQuery } from './experience.js';
+
+export type { Prediction, PredictionsQuery } from './predictions.js';
