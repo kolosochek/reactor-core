@@ -20,7 +20,7 @@ describe('LessonsRepository interface', () => {
     await expect(stub.upsert({
       id: 'l1',
       topic: 't',
-      content: 'c',
+      description: 'c',
       createdAt: new Date().toISOString(),
     })).resolves.toBeUndefined();
   });

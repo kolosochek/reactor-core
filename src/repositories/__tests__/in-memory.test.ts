@@ -12,8 +12,8 @@ describe('InMemoryRepositories', () => {
   describe('lessons', () => {
     it('upserts and lists by topic', async () => {
       // INPUT: two lessons, different topics
-      await repos.lessons.upsert({ id: 'l1', topic: 'rate-limit', content: 'wait 1s', createdAt: '2026-01-01' });
-      await repos.lessons.upsert({ id: 'l2', topic: 'auth', content: 'use cookie', createdAt: '2026-01-02' });
+      await repos.lessons.upsert({ id: 'l1', topic: 'rate-limit', description: 'wait 1s', createdAt: '2026-01-01' });
+      await repos.lessons.upsert({ id: 'l2', topic: 'auth', description: 'use cookie', createdAt: '2026-01-02' });
       // EXPECTED: filter by topic returns the one match
       const out = await repos.lessons.list({ topic: 'rate-limit' });
       expect(out).toHaveLength(1);
@@ -22,17 +22,17 @@ describe('InMemoryRepositories', () => {
 
     it('upserts overwrites existing id', async () => {
       // INPUT: same id, two contents
-      await repos.lessons.upsert({ id: 'l1', topic: 't', content: 'first', createdAt: '2026-01-01' });
-      await repos.lessons.upsert({ id: 'l1', topic: 't', content: 'second', createdAt: '2026-01-02' });
+      await repos.lessons.upsert({ id: 'l1', topic: 't', description: 'first', createdAt: '2026-01-01' });
+      await repos.lessons.upsert({ id: 'l1', topic: 't', description: 'second', createdAt: '2026-01-02' });
       // EXPECTED: only the second remains
       const all = await repos.lessons.list({});
       expect(all).toHaveLength(1);
-      expect(all[0]?.content).toBe('second');
+      expect(all[0]?.description).toBe('second');
     });
 
     it('removes by id', async () => {
       // INPUT
-      await repos.lessons.upsert({ id: 'l1', topic: 't', content: 'c', createdAt: '2026-01-01' });
+      await repos.lessons.upsert({ id: 'l1', topic: 't', description: 'c', createdAt: '2026-01-01' });
       // EXPECTED
       await repos.lessons.remove('l1');
       expect(await repos.lessons.list({})).toEqual([]);
@@ -41,7 +41,7 @@ describe('InMemoryRepositories', () => {
     it('respects limit', async () => {
       // INPUT: 5 lessons
       for (let i = 0; i < 5; i++) {
-        await repos.lessons.upsert({ id: `l${i}`, topic: 't', content: 'c', createdAt: `2026-01-0${i + 1}` });
+        await repos.lessons.upsert({ id: `l${i}`, topic: 't', description: 'c', createdAt: `2026-01-0${i + 1}` });
       }
       // EXPECTED: limit caps at 3
       expect(await repos.lessons.list({ limit: 3 })).toHaveLength(3);

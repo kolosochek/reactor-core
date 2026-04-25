@@ -20,20 +20,22 @@ export interface LessonEvidence {
   constraintMapping?: { userConstraint: string; queryCondition: string };
   recoveryStrategy?: { errorPattern: string; resolution: string };
   failureSignature?: { tool: string; cause: string };
+  failureContext?: string;              // free-form JSON or text payload (matches source)
   notes?: string;
 }
 
 export interface LessonOutcomes {
-  successCount: number;
-  failureCount: number;
-  partialCount: number;
+  helpful: number;
+  neutral: number;
+  harmful: number;
+  inconclusive: number;
   lastObservedAt?: string;
 }
 
 export interface Lesson {
   id: string;
   topic: string;
-  content: string;
+  description: string;                  // human-readable summary
   source?: string;
   createdAt: string;                    // ISO timestamp
   metadata?: Record<string, unknown>;
@@ -46,18 +48,22 @@ export interface Lesson {
   evidence?: LessonEvidence;
   outcomes?: LessonOutcomes;
   sourceScenarioRef?: string;
+  recommendedAction?: LessonAction;
 }
 
 export interface NewLesson {
-  topic: string;
-  content: string;
+  topic?: string;                       // optional - source records often omit
+  description: string;
   source?: string;
   domain?: string;
   type?: LessonType;
   classification?: LessonClassification;
   effectivenessScore?: number;
+  applicationCount?: number;
   evidence?: LessonEvidence;
+  outcomes?: LessonOutcomes;
   sourceScenarioRef?: string;
+  recommendedAction?: LessonAction;
   metadata?: Record<string, unknown>;
 }
 
