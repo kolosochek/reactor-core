@@ -44,6 +44,9 @@ const baseIntent: InterpretedIntent = {
   action: 'fetch',
   subject: 'vacancies',
   constraints: {},
+  domain: 'hhru',
+  reasoning: 'test stub',
+  confidence: 0.9,
 };
 
 const baseCapabilities: CapabilityAssessment = {
