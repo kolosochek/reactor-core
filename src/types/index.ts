@@ -26,3 +26,20 @@ export type {
   IdeaSolution,
   Solution,
 } from './idea.js';
+
+export type {
+  DomainContext,
+  DomainParadigm,
+  ConstraintDef,
+  RequiredCapability,
+  InterpretedIntent,
+  ScenarioInput,
+  ScenarioResult,
+  ToolCategory,
+} from './domain.js';
+
+export type {
+  LLMProvider,
+  LLMCompletionRequest,
+  LLMCompletionResponse,
+} from './llm.js';
