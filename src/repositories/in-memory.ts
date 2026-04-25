@@ -5,6 +5,8 @@ import type {
   IdeaRepository,
   IdeasQuery,
   PredictionsRepository,
+  ToolsRepository,
+  ToolsQuery,
   RepositoriesProvider,
   Lesson,
   LessonsQuery,
@@ -15,6 +17,7 @@ import type {
   IdeaMeta,
   Prediction,
   PredictionsQuery,
+  ToolMetrics,
 } from '../types/index.js';
 
 class InMemoryLessons implements LessonsRepository {
@@ -24,6 +27,19 @@ class InMemoryLessons implements LessonsRepository {
     let items = [...this.byId.values()];
     if (query.topic !== undefined) items = items.filter((l) => l.topic === query.topic);
     if (query.source !== undefined) items = items.filter((l) => l.source === query.source);
+    if (query.domain !== undefined) items = items.filter((l) => l.domain === query.domain);
+    if (query.classification !== undefined && query.classification.length > 0) {
+      const allowed = new Set(query.classification);
+      items = items.filter((l) => l.classification !== undefined && allowed.has(l.classification));
+    }
+    if (query.minEffectiveness !== undefined) {
+      const min = query.minEffectiveness;
+      items = items.filter((l) => (l.effectivenessScore ?? 0) >= min);
+    }
+    if (query.minApplications !== undefined) {
+      const min = query.minApplications;
+      items = items.filter((l) => (l.applicationCount ?? 0) >= min);
+    }
     if (query.since !== undefined) {
       const since = query.since;
       items = items.filter((l) => l.createdAt >= since);
@@ -112,9 +128,44 @@ class InMemoryPredictions implements PredictionsRepository {
   }
 }
 
+class InMemoryTools implements ToolsRepository {
+  private byRef = new Map<string, ToolMetrics>();
+
+  async list(query: ToolsQuery = {}): Promise<ToolMetrics[]> {
+    let items = [...this.byRef.values()];
+    if (query.domain !== undefined) items = items.filter((t) => t.domain === query.domain);
+    if (query.classification !== undefined) {
+      const cls = query.classification;
+      items = items.filter((t) => t.classification === cls);
+    }
+    if (query.capabilityName !== undefined) {
+      items = items.filter((t) => t.capabilityName === query.capabilityName);
+    }
+    if (query.minSuccessRate !== undefined) {
+      const min = query.minSuccessRate;
+      items = items.filter((t) => t.successRate >= min);
+    }
+    if (query.minTotalExecutions !== undefined) {
+      const min = query.minTotalExecutions;
+      items = items.filter((t) => t.totalExecutions >= min);
+    }
+    if (query.limit !== undefined) items = items.slice(0, query.limit);
+    return items;
+  }
+
+  async get(toolRef: string): Promise<ToolMetrics | null> {
+    return this.byRef.get(toolRef) ?? null;
+  }
+
+  async upsert(metric: ToolMetrics): Promise<void> {
+    this.byRef.set(metric.toolRef, metric);
+  }
+}
+
 export class InMemoryRepositories implements RepositoriesProvider {
   lessons: LessonsRepository = new InMemoryLessons();
   experience: ExperienceRepository = new InMemoryExperience();
   ideas: IdeaRepository = new InMemoryIdeas();
   predictions: PredictionsRepository = new InMemoryPredictions();
+  tools: ToolsRepository = new InMemoryTools();
 }

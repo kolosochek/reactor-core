@@ -46,11 +46,49 @@ export type {
   LLMCompletionResponse,
 } from './llm.js';
 
-export type { Lesson, LessonsQuery } from './lessons.js';
+export type {
+  Lesson,
+  LessonsQuery,
+  NewLesson,
+  LessonType,
+  LessonClassification,
+  LessonAction,
+  LessonAssessment,
+  LessonEvidence,
+  LessonOutcomes,
+  ScenarioLessons,
+  PlanSnapshot,
+  AppliedPattern,
+  ClassifiedFailure,
+  FailureCategory,
+} from './lessons.js';
 
 export type { ExperienceRecord, ExperienceOutcome, ExperienceQuery } from './experience.js';
 
 export type { Prediction, PredictionsQuery } from './predictions.js';
+
+export type {
+  HistoricalContext,
+  HistoricalStatsBase,
+  HistoricalRecommendations,
+  EnrichedContext,
+  EnrichedStats,
+  EnrichedRecommendations,
+  ProcessIdeaSummary,
+  PrecedentIntent,
+  PrecedentPlan,
+  PrecedentInput,
+  PrecedentContext,
+  ToolSequence,
+  FailurePattern,
+  FailureTrace,
+} from './idea-stats.js';
+
+export type {
+  ToolClassification,
+  ToolMetrics,
+  RankedTool,
+} from './tools.js';
 
 export type {
   LessonsRepository,
@@ -58,6 +96,8 @@ export type {
   IdeaRepository,
   IdeasQuery,
   PredictionsRepository,
+  ToolsRepository,
+  ToolsQuery,
   RepositoriesProvider,
 } from './repositories.js';
 

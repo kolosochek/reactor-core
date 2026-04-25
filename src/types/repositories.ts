@@ -4,6 +4,7 @@ import type { IdeaMeta } from './messages.js';
 import type { Lesson, LessonsQuery } from './lessons.js';
 import type { ExperienceRecord, ExperienceQuery } from './experience.js';
 import type { Prediction, PredictionsQuery } from './predictions.js';
+import type { ToolMetrics, ToolClassification } from './tools.js';
 
 export interface LessonsRepository {
   list(query: LessonsQuery): Promise<Lesson[]>;
@@ -34,9 +35,25 @@ export interface PredictionsRepository {
   list(query: PredictionsQuery): Promise<Prediction[]>;
 }
 
+export interface ToolsQuery {
+  domain?: string;
+  classification?: ToolClassification;
+  minSuccessRate?: number;
+  minTotalExecutions?: number;
+  capabilityName?: string;
+  limit?: number;
+}
+
+export interface ToolsRepository {
+  list(query?: ToolsQuery): Promise<ToolMetrics[]>;
+  get(toolRef: string): Promise<ToolMetrics | null>;
+  upsert(metric: ToolMetrics): Promise<void>;
+}
+
 export interface RepositoriesProvider {
   lessons: LessonsRepository;
   experience: ExperienceRepository;
   ideas: IdeaRepository;
   predictions: PredictionsRepository;
+  tools: ToolsRepository;
 }
