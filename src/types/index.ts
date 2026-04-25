@@ -103,7 +103,13 @@ export type {
   ToolClassification,
   ToolMetrics,
   RankedTool,
+  CrystallizationLevel,
+  ToolEffectiveness,
+  CrystallizationThresholds,
+  CrystallizationRecommendation,
 } from './tools.js';
+
+export { DEFAULT_CRYSTALLIZATION_THRESHOLDS } from './tools.js';
 
 export type {
   LessonsRepository,
