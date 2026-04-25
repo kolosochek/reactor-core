@@ -9,12 +9,24 @@ import type {
   Plan,
   DomainContext,
   Idea,
+  IdeaMeta,
   Solution,
   RepositoriesProvider,
   LLMProvider,
   Lesson,
 } from '../types/index.js';
+import { isDataMessage, isInputMessage, isMetaMessage, isPlanMessage } from '../types/index.js';
 import { InMemoryRepositories } from '../repositories/index.js';
+
+type ExecutionMode = 'direct' | 'batch' | 'scenario';
+
+const FALLBACK_META = (): IdeaMeta => ({
+  domain: '',
+  path: '',
+  version: '',
+  branches: [],
+  createdAt: new Date().toISOString(),
+});
 
 export interface ReactorConfig {
   llm: LLMProvider;
@@ -95,8 +107,57 @@ export class Reactor {
     return this.config;
   }
 
-  async execute(_idea: Idea): Promise<Solution> {
-    throw new Error('Reactor.execute() not implemented yet (Task 22+)');
+  async execute(idea: Idea): Promise<Solution> {
+    const mode = this.detectMode(idea);
+    if (mode === 'direct') {
+      return this.executeDirect(idea);
+    }
+    throw new Error(`Mode "${mode}" not implemented yet`);
+  }
+
+  private detectMode(idea: Idea): ExecutionMode {
+    for (const msg of idea.context) {
+      if (isPlanMessage(msg)) return 'batch';
+      if (isDataMessage(msg) && msg._call !== undefined) return 'direct';
+      if (isInputMessage(msg)) return 'scenario';
+    }
+    throw new Error(
+      'Cannot detect Idea execution mode: context has no plan, input, or data._call message',
+    );
+  }
+
+  private async executeDirect(idea: Idea): Promise<Solution> {
+    const dataMsg = idea.context.find(isDataMessage);
+    if (dataMsg === undefined || dataMsg._call === undefined) {
+      throw new Error('Direct mode requires a DataMessage with _call');
+    }
+    const call = dataMsg._call;
+    const toolName = call._tool;
+    const activity = this.activities.get(toolName);
+    if (activity === undefined) {
+      throw new Error(`Tool "${toolName}" is not registered (no activity)`);
+    }
+
+    const startedAt = Date.now();
+    const output = await activity(call, { state: {} });
+    const durationMs = Date.now() - startedAt;
+
+    await this.repositories.experience.append({
+      id: `exp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      toolName,
+      input: call,
+      output,
+      outcome: 'success',
+      durationMs,
+      createdAt: new Date().toISOString(),
+    });
+
+    const metaMsg = idea.context.find(isMetaMessage);
+    return {
+      meta: metaMsg?.meta ?? FALLBACK_META(),
+      calls: [call],
+      output,
+    };
   }
 
   private async seedLessonsAsync(seeds: Lesson[]): Promise<void> {
