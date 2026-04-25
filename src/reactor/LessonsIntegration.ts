@@ -154,8 +154,8 @@ export function convertScenarioLessonsToRecords(
   }
 
   for (const pattern of scenarioLessons.failurePatterns ?? []) {
-    const description = typeof pattern === 'string' ? pattern : pattern.description;
-    const failureContext = typeof pattern === 'string' ? undefined : pattern.toolRef;
+    const description = typeof pattern === 'string' ? pattern : pattern.pattern;
+    const failureContext = typeof pattern === 'string' ? undefined : pattern.context ?? pattern.toolRef;
 
     records.push({
       domain,

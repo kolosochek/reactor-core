@@ -53,10 +53,10 @@ const MetaSchema: JSONSchema7 = {
  * Usage:
  * ```typescript
  * const idea = new IdeaBuilder()
- *   .withMeta({ domain: 'reactor.proptech', path: '/scenarios/123', ... })
- *   .withInput({ query: 'Find properties...' })
+ *   .withMeta({ domain: 'reactor.example', path: '/scenarios/123', ... })
+ *   .withInput({ query: 'Find items...' })
  *   .withState({})
- *   .withTools(Tools.ParseSearchIntent, Tools.ExecutePropertySearch)
+ *   .withTools(Tools.ParseSearchIntent, Tools.ExecuteSearch)
  *   .withOutputSchema(PropertySearchOutputSchema)
  *   .build();
  * ```

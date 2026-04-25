@@ -157,11 +157,11 @@ export class ExtensionRegistry {
  * Use this to register domains:
  * ```typescript
  * import { Extensions } from './Extensions.js';
- * import { PropTechDomain, PropTechCapabilityMap } from '../domains/proptech.domain.js';
+ * import { MyDomain, MyCapabilityMap } from './my-adapter.js';
  *
  * Extensions.register({
- *   domain: PropTechDomain,
- *   capabilities: PropTechCapabilityMap,
+ *   domain: MyDomain,
+ *   capabilities: MyCapabilityMap,
  *   tools: [...],
  *   activities: { ... }
  * });

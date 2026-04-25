@@ -93,7 +93,8 @@ export type FailureCategory =
 
 export interface ClassifiedFailure {
   category: FailureCategory;
-  description: string;
+  pattern: string;                      // human-readable failure pattern (matches source)
+  context?: string;
   toolRef?: string;
 }
 
@@ -111,6 +112,10 @@ export interface ScenarioLessons {
   confidenceEvolution?: {
     initial: number;
     final: number;
+  };
+  reasoningEvolution?: {
+    shifts: string[];
+    pivotPoints?: string[];
   };
 }
 
