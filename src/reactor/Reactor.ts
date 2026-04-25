@@ -25,6 +25,15 @@ type ExecutionMode = 'direct' | 'batch' | 'scenario';
 
 const STATE_PREFIX = '†state.';
 
+export class MissingDomainError extends Error {
+  constructor(
+    message = 'Scenario mode requires a registered domain. Call reactor.use(adapter) with adapter.domain set.',
+  ) {
+    super(message);
+    this.name = 'MissingDomainError';
+  }
+}
+
 const FALLBACK_META = (): IdeaMeta => ({
   domain: '',
   path: '',
@@ -156,7 +165,8 @@ export class Reactor {
     const mode = this.detectMode(idea);
     if (mode === 'direct') return this.executeDirect(idea);
     if (mode === 'batch') return this.executeBatch(idea);
-    throw new Error(`Mode "${mode}" not implemented yet`);
+    if (mode === 'scenario') return this.executeScenario(idea);
+    throw new Error(`Unknown execution mode: ${mode as string}`);
   }
 
   private detectMode(idea: Idea): ExecutionMode {
@@ -251,6 +261,62 @@ export class Reactor {
       meta: metaMsg?.meta ?? FALLBACK_META(),
       calls: executedCalls,
       output: state,
+    };
+  }
+
+  private async executeScenario(idea: Idea): Promise<Solution> {
+    if (this.domains.size === 0) throw new MissingDomainError();
+
+    const inputMsg = idea.context.find(isInputMessage);
+    if (inputMsg === undefined) {
+      throw new Error('Scenario mode requires an InputMessage');
+    }
+
+    const toolList = [...this.tools.values()]
+      .map(({ tool }) => `- ${tool.name}: ${tool.description}`)
+      .join('\n');
+    const sysPrompt = `You select one tool from this list to handle the user request. Respond with JSON: {"tool": "<name>", "input": <object>}.\n\nTools:\n${toolList}`;
+
+    const userContent =
+      typeof inputMsg.input === 'string' ? inputMsg.input : JSON.stringify(inputMsg.input);
+
+    const resp = await this.config.llm.complete({
+      messages: [
+        { role: 'system', content: sysPrompt },
+        { role: 'user', content: userContent },
+      ],
+      jsonMode: true,
+    });
+
+    const parsed = JSON.parse(resp.content) as {
+      tool?: unknown;
+      input?: unknown;
+    };
+    if (typeof parsed.tool !== 'string') {
+      throw new Error('LLM scenario response missing string "tool" field');
+    }
+    const toolName = parsed.tool;
+    const activity = this.activities.get(toolName);
+    if (activity === undefined) {
+      throw new Error(`LLM selected unregistered tool: ${toolName}`);
+    }
+
+    const callInput =
+      parsed.input !== null && typeof parsed.input === 'object'
+        ? (parsed.input as Record<string, unknown>)
+        : {};
+
+    const startedAt = Date.now();
+    const output = await activity(callInput, { state: {} });
+    const durationMs = Date.now() - startedAt;
+
+    await this.appendExperience(toolName, callInput, output, 'success', durationMs);
+
+    const metaMsg = idea.context.find(isMetaMessage);
+    return {
+      meta: metaMsg?.meta ?? FALLBACK_META(),
+      calls: [{ _tool: toolName, ...callInput }],
+      output,
     };
   }
 
