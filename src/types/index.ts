@@ -58,3 +58,14 @@ export type {
   PredictionsRepository,
   RepositoriesProvider,
 } from './repositories.js';
+
+export type {
+  Tool,
+  ProgressEvent,
+  Activity,
+  ActivityContext,
+  Plan,
+  PlanStep,
+  PlanCondition,
+  Adapter,
+} from './adapter.js';
