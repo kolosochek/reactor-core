@@ -62,6 +62,7 @@ export interface HistoricalStatsBase {
 export interface HistoricalRecommendations {
   tools: string[];
   avoidPatterns: string[];
+  warnings?: string[];
 }
 
 export interface HistoricalContext {
