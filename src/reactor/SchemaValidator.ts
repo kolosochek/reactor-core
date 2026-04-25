@@ -8,7 +8,7 @@
  * Error: "properties should be non-empty for OBJECT type"
  */
 
-import type { Schema } from '@augceo/schemistry';
+import type { JSONSchema7 as Schema } from 'json-schema';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types

@@ -154,7 +154,7 @@ export class CrystallizationEngine {
  *
  * TODO: Implement deterministic logic to replace latent execution
  */
-import { Activity } from '@augceo/agent';
+import type { Activity } from '@kolosochek/reactor-core';
 
 interface ${pascalName}Input {
   // TODO: Define input parameters based on tool schema
@@ -166,16 +166,11 @@ interface ${pascalName}Output {
   [key: string]: unknown;
 }
 
-async function ${capabilityName}Activity(
-  params: ${pascalName}Input
-): Promise<${pascalName}Output> {
+export const ${capabilityName}Activity: Activity = async (input) => {
+  const params = input as ${pascalName}Input;
   // TODO: Replace latent execution with explicit implementation
   throw new Error('Not implemented - replace latent execution with explicit logic');
-}
-
-Activity.register('${capabilityName}', ${capabilityName}Activity);
-
-export { ${capabilityName}Activity };
+};
 `;
   }
 

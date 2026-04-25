@@ -99,8 +99,8 @@ export interface PlanSnapshot {
 // UNIFIED EXECUTE API (per unified-reactor-api plan)
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { Plan, StepResult } from './Plan.js';
-import type { Schema } from '@augceo/schemistry';
+import type { BatchPlan, StepResult } from './Plan.js';
+import type { JSONSchema7 } from 'json-schema';
 
 /**
  * Direct execution mode options.
@@ -110,7 +110,7 @@ import type { Schema } from '@augceo/schemistry';
  * - CLI automation with predefined schemas
  * - Testing specific tool behaviors
  */
-export interface DirectExecutionOptions<T extends Schema = Schema> {
+export interface DirectExecutionOptions<T extends JSONSchema7 = JSONSchema7> {
   mode: 'direct';
   /** Task description for the agent */
   task: string;
@@ -152,7 +152,7 @@ export interface ScenarioExecutionOptions {
 export interface BatchExecutionOptions {
   mode: 'batch';
   /** Pre-defined execution plan */
-  plan: Plan;
+  plan: BatchPlan;
 }
 
 /**
@@ -163,7 +163,7 @@ export interface BatchExecutionOptions {
  * - 'scenario': Full 8-phase pipeline (replaces executeScenario())
  * - 'batch': Predetermined plan without LLM (replaces executePlan())
  */
-export type ExecuteOptions<T extends Schema = Schema> =
+export type ExecuteOptions<T extends JSONSchema7 = JSONSchema7> =
   | DirectExecutionOptions<T>
   | ScenarioExecutionOptions
   | BatchExecutionOptions;

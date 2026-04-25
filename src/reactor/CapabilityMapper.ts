@@ -5,8 +5,8 @@
  * tool availability for scenario execution.
  */
 
-import type { Schema } from '@augceo/schemistry';
-import type { InterpretedIntent, RequiredCapability } from '../../types/index.js';
+import type { JSONSchema7 } from 'json-schema';
+import type { InterpretedIntent, RequiredCapability } from '../types/index.js';
 
 /**
  * Result of capability assessment.
@@ -109,9 +109,8 @@ export function mapCapabilities(
  * @param key - Property name (used for description)
  * @returns JSON Schema property definition
  */
-function typeToSchemaProperty(type: string, key: string): Record<string, unknown> {
+function typeToSchemaProperty(type: string, key: string): JSONSchema7 {
   if (type === 'object') {
-    // Vertex AI requires object types to have non-empty properties
     return {
       type: 'object',
       properties: {
@@ -130,7 +129,7 @@ function typeToSchemaProperty(type: string, key: string): Record<string, unknown
     };
   }
 
-  return { type };
+  return { type: type as JSONSchema7['type'] };
 }
 
 /**
@@ -145,15 +144,15 @@ function typeToSchemaProperty(type: string, key: string): Record<string, unknown
  * @param capability - Required capability definition
  * @returns Schema for the tool
  */
-export function generateToolSchema(capability: RequiredCapability): Schema {
+export function generateToolSchema(capability: RequiredCapability): JSONSchema7 {
   // Build input properties from signature
-  const inputProps: Record<string, unknown> = {};
+  const inputProps: Record<string, JSONSchema7> = {};
   for (const [key, type] of Object.entries(capability.signature.input)) {
     inputProps[key] = typeToSchemaProperty(String(type), key);
   }
 
   // Build output properties from signature
-  const outputProps: Record<string, unknown> = {};
+  const outputProps: Record<string, JSONSchema7> = {};
   for (const [key, type] of Object.entries(capability.signature.output)) {
     outputProps[key] = typeToSchemaProperty(String(type), key);
   }

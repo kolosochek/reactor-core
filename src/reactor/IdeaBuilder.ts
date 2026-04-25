@@ -11,7 +11,11 @@
  */
 
 import type { JSONSchema7 } from 'json-schema';
-import type { Schema } from '@augceo/schemistry';
+
+// Tool schema in IdeaBuilder is a JSONSchema7 augmented with a logical name.
+// We accept either a top-level `name`/`title` or the `_tool.const` convention.
+type Schema = JSONSchema7 & { name?: string };
+
 import {
   type Message,
   type IdeaMeta,
@@ -296,7 +300,12 @@ export class IdeaBuilder {
   private convertToolToJsonSchema(tool: Schema): JSONSchema7 {
     const name = this.getToolName(tool);
 
-    // Build tool call schema
+    // Tools may carry their input shape in `properties` (canonical JSONSchema7)
+    // or in a legacy `parameters` wrapper. Surface both.
+    const legacyParameters = (tool as JSONSchema7 & { parameters?: JSONSchema7 }).parameters;
+    const toolProperties =
+      tool.properties ?? legacyParameters?.properties ?? {};
+
     const toolSchema: JSONSchema7 = {
       type: 'object',
       title: name,
@@ -311,8 +320,7 @@ export class IdeaBuilder {
           type: 'string',
           description: 'REQUIRED. Output path for result storage (e.g., †state.result). Without this, result is LOST.',
         },
-        // Add tool parameters from schema
-        ...(tool.parameters as JSONSchema7)?.properties,
+        ...toolProperties,
       },
       required: ['_tool', '_outputPath'],
     };

@@ -123,8 +123,9 @@ describe('CrystallizationEngine', () => {
       expect(tpl).toContain('hhru:score-vacancy:1');
       expect(tpl).toContain('ScoreVacancyInput');
       expect(tpl).toContain('ScoreVacancyOutput');
-      expect(tpl).toContain('score-vacancyActivity');
-      expect(tpl).toContain("Activity.register('score-vacancy'");
+      // New template exports the Activity directly (consumer wires it via adapter.activities)
+      expect(tpl).toContain('export const score-vacancyActivity: Activity');
+      expect(tpl).toContain("import type { Activity } from '@kolosochek/reactor-core'");
     });
   });
 

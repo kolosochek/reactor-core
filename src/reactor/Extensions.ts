@@ -8,17 +8,8 @@
  * (e.g., Finance, Healthcare) without modifying core code.
  */
 
-// TODO(reactor-core-extraction): re-enable when @augceo/agent version exports Activity from root
-// import { Activity } from '@augceo/agent';
-import type { Schema } from '@augceo/schemistry';
-// TODO(reactor-core-extraction): re-enable when Scenario.ts is ported (later task)
-// import type { DomainContext, RequiredCapability } from './Scenario.js';
-
-// Temporary placeholders until Scenario.ts is ported
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type DomainContext = { domain: string; [key: string]: any };
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type RequiredCapability = any;
+import type { JSONSchema7 as Schema } from 'json-schema';
+import type { Activity, DomainContext, RequiredCapability } from '../types/index.js';
 
 /**
  * Domain extension definition.
@@ -37,7 +28,7 @@ export interface DomainExtension {
   /** Pre-defined tool schemas */
   tools?: Schema[];
   /** Pre-defined Activity implementations */
-  activities?: Record<string, Function>;
+  activities?: Record<string, Activity>;
 }
 
 /**

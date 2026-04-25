@@ -6,7 +6,7 @@
  * are empty or insufficient.
  */
 
-import type { InterpretedIntent, DomainContext, RecoveryInfo, RecoverySuggestion } from '../../types/index.js';
+import type { InterpretedIntent, DomainContext, RecoveryInfo, RecoverySuggestion } from '../types/index.js';
 
 /**
  * Supported locations for data collection.
@@ -127,13 +127,14 @@ export function analyzeResults(
       reason: 'too_restrictive',
       explanation:
         'Search criteria may be too restrictive. Try relaxing some filters.',
-      suggestions: RECOVERY_CAPABILITY_TEMPLATES.too_restrictive,
+      suggestions: RECOVERY_CAPABILITY_TEMPLATES.too_restrictive ?? [],
     };
   }
 
   // Default: no data available for the specified criteria
   // Suggest data collection with location parameter if specified
-  const suggestions = RECOVERY_CAPABILITY_TEMPLATES.no_data.map((s) => ({
+  const noDataTemplates = RECOVERY_CAPABILITY_TEMPLATES.no_data ?? [];
+  const suggestions = noDataTemplates.map((s) => ({
     ...s,
     params: location ? { ...s.params, location } : s.params,
   }));

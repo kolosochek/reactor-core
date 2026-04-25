@@ -5,15 +5,14 @@
 // expected: Idea has meta message, input message; solution is null
 
 import { describe, expect, it } from 'vitest';
-import type { Schema } from '@augceo/schemistry';
+import type { JSONSchema7 } from 'json-schema';
 import { IdeaBuilder, createMeta } from '../IdeaBuilder.js';
 
 // Minimal stub Schema satisfying getToolName() — uses title fallback
-const stubTool: Schema = {
+const stubTool: JSONSchema7 = {
   title: 'StubTool',
   description: 'Smoke test stub',
-  parameters: {},
-} as unknown as Schema;
+};
 
 describe('IdeaBuilder', () => {
   it('builds an Idea with meta and input', () => {

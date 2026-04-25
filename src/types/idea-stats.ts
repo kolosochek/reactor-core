@@ -1,7 +1,7 @@
 // src/types/idea-stats.ts
 // Observability shapes used by ExperienceLogger, PredictionGenerator, and
 // PlanGenerator. Mirrors the load-bearing surface of the source idea-stats.ts
-// trimmed of PropTech-specific fields.
+// trimmed of domain-specific fields.
 
 export interface PrecedentIntent {
   action: string;

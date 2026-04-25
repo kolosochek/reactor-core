@@ -27,7 +27,7 @@ export interface BaseMessage {
  * Per docs/acts/016_agent_meta.md - provides stable, machine-readable identity.
  */
 export interface IdeaMeta {
-  /** Domain identifier (e.g., "reactor.proptech") */
+  /** Domain identifier (e.g., "reactor.example") */
   domain: string;
   /** Path within domain (e.g., "/scenarios/search-123") */
   path: string;

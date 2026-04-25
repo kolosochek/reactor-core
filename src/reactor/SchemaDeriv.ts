@@ -5,7 +5,7 @@
  * Maps action types to expected output structures.
  */
 
-import type { Schema } from '@augceo/schemistry';
+import type { JSONSchema7 as Schema } from 'json-schema';
 // TODO(reactor-core-extraction): re-enable when Scenario.ts is ported (later task)
 // import type { InterpretedIntent, DomainContext } from './Scenario.js';
 

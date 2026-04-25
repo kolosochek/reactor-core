@@ -7,9 +7,14 @@
  * Uses LLM to classify user intent and extract constraints.
  */
 
-import type { Schema } from '@augceo/schemistry';
-import type { DomainContext, ScenarioInput, InterpretedIntent, ConstraintDef } from '../../types/index.js';
-import type { LLMProvider } from '../../types/index.js';
+import type { JSONSchema7 } from 'json-schema';
+import type {
+  DomainContext,
+  ScenarioInput,
+  InterpretedIntent,
+  ConstraintDef,
+  LLMProvider,
+} from '../types/index.js';
 
 export interface UnknownIntent {
   kind: 'unknown';
@@ -38,8 +43,8 @@ export interface IntentEnrichedContext {
  * Convert ConstraintDef to JSON Schema property.
  * Handles type mapping and adds enum values / ranges where applicable.
  */
-function constraintDefToSchemaProperty(def: ConstraintDef): Schema {
-  const base: Schema = { description: def.description };
+function constraintDefToSchemaProperty(def: ConstraintDef): JSONSchema7 {
+  const base: JSONSchema7 = { description: def.description };
 
   switch (def.type) {
     case 'number':
@@ -67,8 +72,8 @@ function constraintDefToSchemaProperty(def: ConstraintDef): Schema {
  * Build constraints schema from domain context.
  * Creates a proper JSON Schema with explicit properties for Vertex AI compatibility.
  */
-function buildConstraintsSchema(domainConstraints: Record<string, ConstraintDef>): Schema {
-  const properties: Record<string, Schema> = {};
+function buildConstraintsSchema(domainConstraints: Record<string, ConstraintDef>): JSONSchema7 {
+  const properties: Record<string, JSONSchema7> = {};
 
   for (const [name, def] of Object.entries(domainConstraints)) {
     properties[name] = constraintDefToSchemaProperty(def);
@@ -83,7 +88,7 @@ function buildConstraintsSchema(domainConstraints: Record<string, ConstraintDef>
   return {
     type: 'object',
     properties,
-    additionalProperties: true, // Allow unknown constraints for flexibility
+    additionalProperties: true,
     description: 'Extracted parameters from query',
   };
 }
@@ -92,7 +97,7 @@ function buildConstraintsSchema(domainConstraints: Record<string, ConstraintDef>
  * Build intent schema with domain-specific constraints.
  * Generates schema dynamically based on domain context for LLM compatibility.
  */
-function buildIntentSchema(domain: DomainContext): Schema {
+function buildIntentSchema(domain: DomainContext): JSONSchema7 {
   return {
     type: 'object',
     properties: {
