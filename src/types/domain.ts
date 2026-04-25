@@ -213,6 +213,40 @@ export interface TraceEntry {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// RECOVERY
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Recovery suggestion when results are insufficient.
+ */
+export interface RecoverySuggestion {
+  /** Action type (collect, enrich, expand) */
+  action: string;
+  /** Tool to use for recovery */
+  tool: string;
+  /** Parameters for the tool */
+  params?: Record<string, unknown>;
+  /** Human-readable description */
+  description: string;
+  /** Estimated impact (high, medium, low) */
+  impact: 'high' | 'medium' | 'low';
+}
+
+/**
+ * Recovery analysis result.
+ */
+export interface RecoveryInfo {
+  /** Whether recovery is needed */
+  needed: boolean;
+  /** Reason code for empty results */
+  reason: 'no_data' | 'unsupported_location' | 'too_restrictive' | 'stale_data' | 'none';
+  /** Human-readable explanation */
+  explanation: string;
+  /** Suggested recovery actions */
+  suggestions: RecoverySuggestion[];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // SCENARIO RESULT
 // ─────────────────────────────────────────────────────────────────────────────
 

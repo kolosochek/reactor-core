@@ -36,6 +36,8 @@ export type {
   ScenarioInput,
   ScenarioResult,
   ToolCategory,
+  RecoverySuggestion,
+  RecoveryInfo,
 } from './domain.js';
 
 export type {
