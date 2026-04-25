@@ -65,7 +65,22 @@ export type {
 
 export type { ExperienceRecord, ExperienceOutcome, ExperienceQuery } from './experience.js';
 
-export type { Prediction, PredictionsQuery } from './predictions.js';
+export type {
+  Prediction,
+  PredictionsQuery,
+  ExpectedIterations,
+  PredictedEffect,
+  PredictedRisk,
+  RiskType,
+  RiskSeverity,
+  PredictionFactor,
+  HistoricalAnalogy,
+  PredictionReasoning,
+  PlanModification,
+  PlanAlternative,
+  DecisionSupport,
+  OutcomePrediction,
+} from './predictions.js';
 
 export type {
   HistoricalContext,
