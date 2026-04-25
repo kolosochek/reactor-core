@@ -104,6 +104,108 @@ describe('InMemoryRepositories', () => {
       // EXPECTED
       expect(await repos.ideas.load('missing')).toBeNull();
     });
+
+    it('list returns saved ideas with their meta', async () => {
+      // INPUT: save 2 ideas with valid meta
+      const ideaA: Idea = {
+        schema: { oneOf: [] },
+        context: [{
+          type: 'meta',
+          meta: {
+            domain: 'reactor.test',
+            path: '/a',
+            version: '1.0.0',
+            branches: ['main'],
+            createdAt: '2026-01-01T00:00:00Z',
+          },
+        } as never],
+        solution: null,
+      };
+      const ideaB: Idea = {
+        schema: { oneOf: [] },
+        context: [{
+          type: 'meta',
+          meta: {
+            domain: 'reactor.other',
+            path: '/b',
+            version: '2.0.0',
+            branches: ['main'],
+            createdAt: '2026-01-02T00:00:00Z',
+          },
+        } as never],
+        solution: null,
+      };
+      await repos.ideas.save(ideaA, null);
+      await repos.ideas.save(ideaB, null);
+      // EXPECTED
+      const all = await repos.ideas.list({});
+      expect(all).toHaveLength(2);
+      expect(all.map((e) => e.meta.domain).sort()).toEqual(['reactor.other', 'reactor.test']);
+    });
+
+    it('list filters by domain', async () => {
+      // INPUT
+      const make = (domain: string, path: string): Idea => ({
+        schema: { oneOf: [] },
+        context: [{
+          type: 'meta',
+          meta: { domain, path, version: '1', branches: ['main'], createdAt: '2026-01-01T00:00:00Z' },
+        } as never],
+        solution: null,
+      });
+      await repos.ideas.save(make('reactor.alpha', '/1'), null);
+      await repos.ideas.save(make('reactor.beta', '/2'), null);
+      // EXPECTED
+      const alpha = await repos.ideas.list({ domain: 'reactor.alpha' });
+      expect(alpha).toHaveLength(1);
+      expect(alpha[0]?.meta.domain).toBe('reactor.alpha');
+    });
+
+    it('list filters by hasSolution', async () => {
+      // INPUT
+      const idea: Idea = {
+        schema: { oneOf: [] },
+        context: [{
+          type: 'meta',
+          meta: { domain: 'd', path: '/p', version: '1', branches: ['main'], createdAt: '2026-01-01T00:00:00Z' },
+        } as never],
+        solution: null,
+      };
+      await repos.ideas.save(idea, null);
+      await repos.ideas.save(idea, {
+        meta: idea.context[0]?.type === 'meta' ? (idea.context[0] as { type: 'meta'; meta: never }).meta : ({} as never),
+        calls: [],
+        output: { ok: true },
+      });
+      // EXPECTED
+      const withSolution = await repos.ideas.list({ hasSolution: true });
+      expect(withSolution).toHaveLength(1);
+      const withoutSolution = await repos.ideas.list({ hasSolution: false });
+      expect(withoutSolution).toHaveLength(1);
+    });
+
+    it('list skips ideas whose context lacks a meta message', async () => {
+      // INPUT: save 1 idea WITH meta and 1 WITHOUT
+      const withMeta: Idea = {
+        schema: { oneOf: [] },
+        context: [{
+          type: 'meta',
+          meta: { domain: 'd', path: '/p', version: '1', branches: ['main'], createdAt: '2026-01-01T00:00:00Z' },
+        } as never],
+        solution: null,
+      };
+      const withoutMeta: Idea = {
+        schema: { oneOf: [] },
+        context: [{ type: 'input', input: 'x' } as never],
+        solution: null,
+      };
+      await repos.ideas.save(withMeta, null);
+      await repos.ideas.save(withoutMeta, null);
+      // EXPECTED: list returns only the one with meta
+      const all = await repos.ideas.list({});
+      expect(all).toHaveLength(1);
+      expect(all[0]?.meta.domain).toBe('d');
+    });
   });
 
   describe('predictions', () => {
