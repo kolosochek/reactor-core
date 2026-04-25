@@ -1,6 +1,7 @@
 // src/reactor/Reactor.ts
 // Skeleton from Plan A T21. Composes adapters into a single execution surface.
-// execute() implementations land in T22 (direct), T23 (batch), T24 (scenario).
+// execute() implementations: T22 (direct), T23 (batch via PlanMessage canon),
+// T24 (scenario) - to land.
 
 import type {
   Adapter,
@@ -8,6 +9,7 @@ import type {
   Activity,
   Plan,
   DomainContext,
+  ExperienceOutcome,
   Idea,
   IdeaMeta,
   Solution,
@@ -16,9 +18,12 @@ import type {
   Lesson,
 } from '../types/index.js';
 import { isDataMessage, isInputMessage, isMetaMessage, isPlanMessage } from '../types/index.js';
+import type { PlanCall } from '../types/messages.js';
 import { InMemoryRepositories } from '../repositories/index.js';
 
 type ExecutionMode = 'direct' | 'batch' | 'scenario';
+
+const STATE_PREFIX = '†state.';
 
 const FALLBACK_META = (): IdeaMeta => ({
   domain: '',
@@ -27,6 +32,46 @@ const FALLBACK_META = (): IdeaMeta => ({
   branches: [],
   createdAt: new Date().toISOString(),
 });
+
+function makeExperienceId(): string {
+  return `exp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function readStatePath(state: Record<string, unknown>, dottedPath: string): unknown {
+  const segments = dottedPath.split('.');
+  let node: unknown = state;
+  for (const seg of segments) {
+    if (node === null || typeof node !== 'object') return undefined;
+    node = (node as Record<string, unknown>)[seg];
+  }
+  return node;
+}
+
+function resolveStateRefs(value: unknown, state: Record<string, unknown>): unknown {
+  if (typeof value === 'string' && value.startsWith(STATE_PREFIX)) {
+    return readStatePath(state, value.slice(STATE_PREFIX.length));
+  }
+  if (Array.isArray(value)) {
+    return value.map((v) => resolveStateRefs(v, state));
+  }
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = resolveStateRefs(v, state);
+    }
+    return out;
+  }
+  return value;
+}
+
+function extractCallArgs(call: PlanCall): Record<string, unknown> {
+  const args: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(call)) {
+    if (k === '_tool' || k === '_outputPath') continue;
+    args[k] = v;
+  }
+  return args;
+}
 
 export interface ReactorConfig {
   llm: LLMProvider;
@@ -109,9 +154,8 @@ export class Reactor {
 
   async execute(idea: Idea): Promise<Solution> {
     const mode = this.detectMode(idea);
-    if (mode === 'direct') {
-      return this.executeDirect(idea);
-    }
+    if (mode === 'direct') return this.executeDirect(idea);
+    if (mode === 'batch') return this.executeBatch(idea);
     throw new Error(`Mode "${mode}" not implemented yet`);
   }
 
@@ -142,15 +186,7 @@ export class Reactor {
     const output = await activity(call, { state: {} });
     const durationMs = Date.now() - startedAt;
 
-    await this.repositories.experience.append({
-      id: `exp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      toolName,
-      input: call,
-      output,
-      outcome: 'success',
-      durationMs,
-      createdAt: new Date().toISOString(),
-    });
+    await this.appendExperience(toolName, call, output, 'success', durationMs);
 
     const metaMsg = idea.context.find(isMetaMessage);
     return {
@@ -158,6 +194,82 @@ export class Reactor {
       calls: [call],
       output,
     };
+  }
+
+  private async executeBatch(idea: Idea): Promise<Solution> {
+    const planMsg = idea.context.find(isPlanMessage);
+    if (planMsg === undefined) {
+      throw new Error('Batch mode requires a PlanMessage');
+    }
+    const plan = planMsg.plan;
+
+    const state: Record<string, unknown> = {};
+    const executedCalls: PlanCall[] = [];
+
+    for (const call of plan.calls) {
+      const toolName = call._tool;
+      const activity = this.activities.get(toolName);
+      if (activity === undefined) {
+        throw new Error(`Tool "${toolName}" is not registered (no activity)`);
+      }
+
+      const rawArgs = extractCallArgs(call);
+      const resolvedArgs = resolveStateRefs(rawArgs, state) as Record<string, unknown>;
+
+      const startedAt = Date.now();
+      let output: unknown;
+      try {
+        output = await activity(resolvedArgs, { state });
+      } catch (err) {
+        const durationMs = Date.now() - startedAt;
+        const message = err instanceof Error ? err.message : String(err);
+        await this.appendExperience(
+          toolName,
+          resolvedArgs,
+          { error: message },
+          'failure',
+          durationMs,
+        );
+        throw err;
+      }
+      const durationMs = Date.now() - startedAt;
+
+      await this.appendExperience(toolName, resolvedArgs, output, 'success', durationMs);
+
+      if (call._outputPath !== undefined) {
+        const key = call._outputPath.startsWith(STATE_PREFIX)
+          ? call._outputPath.slice(STATE_PREFIX.length)
+          : call._outputPath;
+        state[key] = output;
+      }
+
+      executedCalls.push({ ...call, ...resolvedArgs });
+    }
+
+    const metaMsg = idea.context.find(isMetaMessage);
+    return {
+      meta: metaMsg?.meta ?? FALLBACK_META(),
+      calls: executedCalls,
+      output: state,
+    };
+  }
+
+  private async appendExperience(
+    toolName: string,
+    input: unknown,
+    output: unknown,
+    outcome: ExperienceOutcome,
+    durationMs: number,
+  ): Promise<void> {
+    await this.repositories.experience.append({
+      id: makeExperienceId(),
+      toolName,
+      input,
+      output,
+      outcome,
+      durationMs,
+      createdAt: new Date().toISOString(),
+    });
   }
 
   private async seedLessonsAsync(seeds: Lesson[]): Promise<void> {
