@@ -250,10 +250,10 @@ export class IdeaBuilder {
 
     const schema: IdeaSchema = {
       type: 'object',
-      // NOTE: schemaVersion stored but not embedded — IdeaSchema is JSONSchema7 which has no version field
+      // NOTE: schemaVersion stored but not embedded - IdeaSchema is JSONSchema7 which has no version field
       properties: {
         meta: { $ref: '#/$defs/Meta' },
-        output: this.outputSchema,
+        ...(this.outputSchema !== undefined ? { output: this.outputSchema } : {}),
         calls: {
           type: 'array',
           items: {
