@@ -15,3 +15,12 @@ describe('package smoke', () => {
     expect(Object.keys(mod)).toHaveLength(0);
   });
 });
+
+import * as types from '../types/index.js';
+
+describe('types barrel', () => {
+  it('exports message and idea types', () => {
+    expect(types.isInputMessage).toBeTypeOf('function');
+    expect(types.isMetaMessage).toBeTypeOf('function');
+  });
+});
