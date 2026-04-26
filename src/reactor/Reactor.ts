@@ -16,6 +16,7 @@ import type {
   RepositoriesProvider,
   LLMProvider,
   Lesson,
+  ProgressEvent,
 } from '../types/index.js';
 import { isDataMessage, isInputMessage, isMetaMessage, isPlanMessage } from '../types/index.js';
 import type { PlanCall } from '../types/messages.js';
@@ -161,11 +162,15 @@ export class Reactor {
     return this.config;
   }
 
-  async execute(idea: Idea): Promise<Solution> {
+  async execute(
+    idea: Idea,
+    opts?: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+  ): Promise<Solution> {
     const mode = this.detectMode(idea);
-    if (mode === 'direct') return this.executeDirect(idea);
-    if (mode === 'batch') return this.executeBatch(idea);
-    if (mode === 'scenario') return this.executeScenario(idea);
+    const execOpts = opts ?? {};
+    if (mode === 'direct') return this.executeDirect(idea, execOpts);
+    if (mode === 'batch') return this.executeBatch(idea, execOpts);
+    if (mode === 'scenario') return this.executeScenario(idea, execOpts);
     throw new Error(`Unknown execution mode: ${mode as string}`);
   }
 
@@ -180,7 +185,10 @@ export class Reactor {
     );
   }
 
-  private async executeDirect(idea: Idea): Promise<Solution> {
+  private async executeDirect(
+    idea: Idea,
+    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+  ): Promise<Solution> {
     const dataMsg = idea.context.find(isDataMessage);
     if (dataMsg === undefined || dataMsg._call === undefined) {
       throw new Error('Direct mode requires a DataMessage with _call');
@@ -193,7 +201,7 @@ export class Reactor {
     }
 
     const startedAt = Date.now();
-    const output = await activity(call, { state: {} });
+    const output = await activity(call, { state: {}, llm: this.config.llm });
     const durationMs = Date.now() - startedAt;
 
     await this.appendExperience(toolName, call, output, 'success', durationMs);
@@ -206,7 +214,10 @@ export class Reactor {
     };
   }
 
-  private async executeBatch(idea: Idea): Promise<Solution> {
+  private async executeBatch(
+    idea: Idea,
+    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+  ): Promise<Solution> {
     const planMsg = idea.context.find(isPlanMessage);
     if (planMsg === undefined) {
       throw new Error('Batch mode requires a PlanMessage');
@@ -229,7 +240,7 @@ export class Reactor {
       const startedAt = Date.now();
       let output: unknown;
       try {
-        output = await activity(resolvedArgs, { state });
+        output = await activity(resolvedArgs, { state, llm: this.config.llm });
       } catch (err) {
         const durationMs = Date.now() - startedAt;
         const message = err instanceof Error ? err.message : String(err);
@@ -264,7 +275,10 @@ export class Reactor {
     };
   }
 
-  private async executeScenario(idea: Idea): Promise<Solution> {
+  private async executeScenario(
+    idea: Idea,
+    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+  ): Promise<Solution> {
     if (this.domains.size === 0) throw new MissingDomainError();
 
     const inputMsg = idea.context.find(isInputMessage);
@@ -307,7 +321,7 @@ export class Reactor {
         : {};
 
     const startedAt = Date.now();
-    const output = await activity(callInput, { state: {} });
+    const output = await activity(callInput, { state: {}, llm: this.config.llm });
     const durationMs = Date.now() - startedAt;
 
     await this.appendExperience(toolName, callInput, output, 'success', durationMs);

@@ -1,5 +1,6 @@
 // src/types/adapter.ts
 import type { JSONSchema7 } from 'json-schema';
+import type { LLMProvider } from './llm.js';
 import type { DomainContext, ToolCategory } from './domain.js';
 import type { RepositoriesProvider } from './repositories.js';
 import type { Lesson } from './lessons.js';
@@ -22,6 +23,7 @@ export interface ActivityContext {
   onProgress?: (event: ProgressEvent) => void;
   signal?: AbortSignal;
   state: Record<string, unknown>;
+  llm: LLMProvider;
 }
 
 export type Activity = (input: unknown, ctx: ActivityContext) => Promise<unknown>;
