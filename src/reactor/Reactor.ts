@@ -7,6 +7,7 @@ import type {
   Adapter,
   Tool,
   Activity,
+  ActivityContext,
   Plan,
   DomainContext,
   ExperienceOutcome,
@@ -201,7 +202,13 @@ export class Reactor {
     }
 
     const startedAt = Date.now();
-    const output = await activity(call, { state: {}, llm: this.config.llm });
+    const ctx: ActivityContext = {
+      state: {},
+      llm: this.config.llm,
+      signal: execOpts.signal,
+      onProgress: execOpts.onProgress,
+    };
+    const output = await activity(call, ctx);
     const durationMs = Date.now() - startedAt;
 
     await this.appendExperience(toolName, call, output, 'success', durationMs);
@@ -240,7 +247,13 @@ export class Reactor {
       const startedAt = Date.now();
       let output: unknown;
       try {
-        output = await activity(resolvedArgs, { state, llm: this.config.llm });
+        const ctx: ActivityContext = {
+          state,
+          llm: this.config.llm,
+          signal: execOpts.signal,
+          onProgress: execOpts.onProgress,
+        };
+        output = await activity(resolvedArgs, ctx);
       } catch (err) {
         const durationMs = Date.now() - startedAt;
         const message = err instanceof Error ? err.message : String(err);
@@ -321,7 +334,13 @@ export class Reactor {
         : {};
 
     const startedAt = Date.now();
-    const output = await activity(callInput, { state: {}, llm: this.config.llm });
+    const ctx: ActivityContext = {
+      state: {},
+      llm: this.config.llm,
+      signal: execOpts.signal,
+      onProgress: execOpts.onProgress,
+    };
+    const output = await activity(callInput, ctx);
     const durationMs = Date.now() - startedAt;
 
     await this.appendExperience(toolName, callInput, output, 'success', durationMs);
