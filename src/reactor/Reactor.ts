@@ -25,6 +25,11 @@ import { InMemoryRepositories } from '../repositories/index.js';
 
 type ExecutionMode = 'direct' | 'batch' | 'scenario';
 
+type ExecOpts = {
+  signal?: AbortSignal;
+  onProgress?: (event: ProgressEvent) => void;
+};
+
 const STATE_PREFIX = '†state.';
 
 export class MissingDomainError extends Error {
@@ -165,7 +170,7 @@ export class Reactor {
 
   async execute(
     idea: Idea,
-    opts?: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+    opts?: ExecOpts,
   ): Promise<Solution> {
     const mode = this.detectMode(idea);
     const execOpts = opts ?? {};
@@ -188,7 +193,7 @@ export class Reactor {
 
   private async executeDirect(
     idea: Idea,
-    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+    execOpts: ExecOpts,
   ): Promise<Solution> {
     const dataMsg = idea.context.find(isDataMessage);
     if (dataMsg === undefined || dataMsg._call === undefined) {
@@ -223,7 +228,7 @@ export class Reactor {
 
   private async executeBatch(
     idea: Idea,
-    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+    execOpts: ExecOpts,
   ): Promise<Solution> {
     const planMsg = idea.context.find(isPlanMessage);
     if (planMsg === undefined) {
@@ -290,7 +295,7 @@ export class Reactor {
 
   private async executeScenario(
     idea: Idea,
-    execOpts: { signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void },
+    execOpts: ExecOpts,
   ): Promise<Solution> {
     if (this.domains.size === 0) throw new MissingDomainError();
 
