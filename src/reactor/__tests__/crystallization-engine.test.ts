@@ -125,7 +125,7 @@ describe('CrystallizationEngine', () => {
       expect(tpl).toContain('ScoreVacancyOutput');
       // New template exports the Activity directly (consumer wires it via adapter.activities)
       expect(tpl).toContain('export const score-vacancyActivity: Activity');
-      expect(tpl).toContain("import type { Activity } from '@kolosochek/reactor-core'");
+      expect(tpl).toContain("import type { Activity } from '@dkolosovsky/reactor-core'");
     });
   });
 

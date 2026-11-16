@@ -2,7 +2,7 @@
 // F1 factory + standalone pure helpers. Storage-bound methods close over
 // LessonsRepository injected via createLessonsIntegration({ lessons }).
 //
-// Methods omitted from this port (require richer SPI than @kolosochek/reactor-core
+// Methods omitted from this port (require richer SPI than @dkolosovsky/reactor-core
 // currently exposes - move to consumer adapter or a future SPI extension):
 //   - recordLessonApplications  (needs LessonApplicationsRepository)
 //   - evaluateLessonOutcomes    (needs LessonApplicationsRepository + LessonOutcomesRepository)

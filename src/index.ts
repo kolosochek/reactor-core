@@ -1,5 +1,5 @@
 // src/index.ts
-// Public package surface for @kolosochek/reactor-core.
+// Public package surface for @dkolosovsky/reactor-core.
 
 // Reactor + Idea API
 export { Reactor, MissingDomainError } from './reactor/Reactor.js';

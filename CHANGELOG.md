@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 - First npm release
+
+### Changed
+- The package is published as `@dkolosovsky/reactor-core`. The `@kolosochek` scope does not exist on npm. Imports, the README and the Activity template that `CrystallizationEngine` writes use the new name.
+- `peerDependencies` removed. The package declared `@augceo/agent` as a peer, but no file in `src` imports it, and npm 7+ installs declared peers.
+- `license` is `MIT`, with a `LICENSE` file, and `repository` points at `github.com/kolosochek/reactor-core`.
+
+The only code change is the package name in the Activity template string.
+
 ## 0.2.0 - Activity SPI extension
 
 ### Added
@@ -10,10 +19,10 @@
 - `executeDirect`, `executeBatch`, `executeScenario` now populate `ctx` with `llm`, `signal`, and `onProgress` (the latter two were typed as optional on `ActivityContext` but never actually populated). Existing Activities that ignore these fields continue to work unchanged.
 
 ### Backward compatibility
-- All Phase A/B Activities (`@hhru/reactor-adapter` 0.1.0 and 0.2.0) continue to work without modification: they read only `ctx.state`, which is unchanged.
+- Activities written against 0.1.0 continue to work without modification: they read only `ctx.state`, which is unchanged.
 
 ### Breaking
-- `ActivityContext.llm` is now REQUIRED (not optional). Any third-party Adapter that constructs `ActivityContext` literals in its tests (rather than invoking through `Reactor.execute`) must add an `llm: LLMProvider` field. Inside this repo, the change is type-safe; @hhru/reactor-adapter test ctx literals were pre-updated in commit `48b698c` of the hhru repo.
+- `ActivityContext.llm` is now REQUIRED (not optional). Any third-party Adapter that constructs `ActivityContext` literals in its tests (rather than invoking through `Reactor.execute`) must add an `llm: LLMProvider` field. Inside this repo, the change is type-safe.
 
 ## [0.1.0] - 2026-04-25 (unreleased)
 

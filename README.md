@@ -1,15 +1,15 @@
-# @kolosochek/reactor-core
+# @dkolosovsky/reactor-core
 
 Pure Idea-executor: listens to incoming Ideas and returns Solutions. Bring your tools, activities, domain, and storage; this package brings the engine.
 
 ## Status
 
-`v0.1.0` (unreleased). Documented design at `docs/superpowers/specs/2026-04-25-reactor-isolation-and-hhru-pipeline-design.md` (sibling repo).
+`v0.2.1`. See `CHANGELOG.md` for the release history.
 
 ## Install
 
 ```bash
-npm install @kolosochek/reactor-core
+npm install @dkolosovsky/reactor-core
 ```
 
 ## Concept: the Idea triplet
@@ -37,8 +37,8 @@ Each tool execution emits an `ExperienceRecord` to the `ExperienceRepository`.
 ## Quick start
 
 ```ts
-import { Reactor, InMemoryRepositories, createOpenRouter } from '@kolosochek/reactor-core';
-import type { Adapter, DataMessage, DomainContext, Idea } from '@kolosochek/reactor-core';
+import { Reactor, InMemoryRepositories, createOpenRouter } from '@dkolosovsky/reactor-core';
+import type { Adapter, DataMessage, DomainContext, Idea } from '@dkolosovsky/reactor-core';
 
 const llm = createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY ?? '' });
 

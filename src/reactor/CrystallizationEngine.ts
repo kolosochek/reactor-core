@@ -154,7 +154,7 @@ export class CrystallizationEngine {
  *
  * TODO: Implement deterministic logic to replace latent execution
  */
-import type { Activity } from '@kolosochek/reactor-core';
+import type { Activity } from '@dkolosovsky/reactor-core';
 
 interface ${pascalName}Input {
   // TODO: Define input parameters based on tool schema
