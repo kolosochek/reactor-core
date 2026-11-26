@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - execute() returns an Idea
+
+### Changed
+- `Reactor.execute(idea)` returns a new Idea container, `{ schema, context, solution }`, in direct, batch and scenario modes (Edict 02_protocol.md:79). `schema` is the input's, `context` is a new array with the input's messages, and `solution` is the `Solution` 0.2.1 returned.
+- Breaking: a caller that read `.output`, `.calls` or `.meta` off the result reads them off `.solution` now.
+- New exported type `SolvedIdea = Idea & { solution: Solution }`. `Solution` stays.
+
 ## 0.2.1 - First npm release
 
 ### Changed

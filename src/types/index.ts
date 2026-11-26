@@ -25,6 +25,7 @@ export type {
   IdeaSchema,
   IdeaSolution,
   Solution,
+  SolvedIdea,
 } from './idea.js';
 
 export type {

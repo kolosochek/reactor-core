@@ -73,7 +73,7 @@ describe('Integration: full consumer flow', () => {
       solution: null,
     };
     // EXPECTED
-    const sol = await r.execute(idea);
+    const { solution: sol } = await r.execute(idea);
     expect(sol.output).toEqual(call);
     expect(sol.meta).toEqual(meta);
   });
@@ -102,7 +102,7 @@ describe('Integration: full consumer flow', () => {
       solution: null,
     };
     // EXPECTED
-    const sol = await r.execute(idea);
+    const { solution: sol } = await r.execute(idea);
     const out = sol.output as Record<string, unknown>;
     expect(out.first).toEqual({ n: 2 });
     expect(out.second).toEqual({ n: 3 });
@@ -121,7 +121,7 @@ describe('Integration: full consumer flow', () => {
       solution: null,
     };
     // EXPECTED: fakeLLM returns {tool:'echo', input:{x:1}}, echo returns its input
-    const sol = await r.execute(idea);
+    const { solution: sol } = await r.execute(idea);
     expect(sol.output).toEqual({ x: 1 });
   });
 

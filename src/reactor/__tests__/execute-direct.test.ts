@@ -56,7 +56,7 @@ describe('execute(idea) - direct mode', () => {
     r.use(echoAdapter);
     const call = { _tool: 'echo', message: 'hi' };
     // EXPECTED
-    const sol = await r.execute(directIdea(call));
+    const { solution: sol } = await r.execute(directIdea(call));
     expect(sol.output).toEqual({ echoed: call });
     expect(sol.calls).toHaveLength(1);
     expect(sol.calls[0]?._tool).toBe('echo');
@@ -105,7 +105,7 @@ describe('execute(idea) - direct mode', () => {
     const r = Reactor.create({ llm: stubLLM });
     r.use(echoAdapter);
     // EXPECTED
-    const sol = await r.execute(idea);
+    const { solution: sol } = await r.execute(idea);
     expect(sol.meta).toEqual(meta);
   });
 
@@ -120,5 +120,32 @@ describe('execute(idea) - direct mode', () => {
     };
     // EXPECTED
     await expect(r.execute(idea)).rejects.toThrow(/Cannot detect/);
+  });
+  it('returns the Idea triplet: its schema, a new context container and the solution (DEV-1779)', async () => {
+    // SCENARIO: a direct Idea with a MetaMessage; Edict 02_protocol.md:79, an Ideator returns a new Idea container
+    // INPUT: schema {type: object}, context [meta, data._call echo]
+    // EXPECTED: exactly {schema, context, solution: {meta, calls: [call], output}}; the context is a new array with the same messages
+    const meta: IdeaMeta = {
+      domain: 'reactor.test',
+      path: '/scenarios/triplet',
+      version: '1.0.0',
+      branches: ['main'],
+      createdAt: '2026-11-26T12:00:00.000Z',
+    };
+    const metaMsg: MetaMessage = { type: 'meta', meta };
+    const call = { _tool: 'echo', message: 'triplet' };
+    const dataMsg: DataMessage = { type: 'data', data: call, _call: call };
+    const idea: Idea = { schema: { type: 'object' }, context: [metaMsg, dataMsg], solution: null };
+    const r = Reactor.create({ llm: stubLLM });
+    r.use(echoAdapter);
+
+    const result = await r.execute(idea);
+
+    expect(result).toStrictEqual({
+      schema: { type: 'object' },
+      context: [metaMsg, dataMsg],
+      solution: { meta, calls: [call], output: { echoed: call } },
+    });
+    expect(result.context === idea.context).toBe(false);
   });
 });

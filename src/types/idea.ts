@@ -18,3 +18,9 @@ export interface Idea {
 }
 
 export type Solution = IdeaSolution;
+
+/**
+ * What `Reactor.execute()` returns (0.3.0): a new Idea container with the input's schema, a copy of its context and the
+ * solution the run produced (Edict 02_protocol.md:79).
+ */
+export type SolvedIdea = Idea & { solution: Solution };

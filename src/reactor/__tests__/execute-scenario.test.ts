@@ -60,7 +60,7 @@ describe('execute(idea) - scenario mode', () => {
     const r = Reactor.create({ llm: fixedLLM({ tool: 'echo', input: { msg: 'from-llm' } }) });
     r.use(echoAdapter);
     // EXPECTED
-    const sol = await r.execute(scenarioIdea('echo something'));
+    const { solution: sol } = await r.execute(scenarioIdea('echo something'));
     expect(sol.output).toEqual({ msg: 'from-llm' });
     expect(sol.calls).toHaveLength(1);
     expect(sol.calls[0]?._tool).toBe('echo');
@@ -101,7 +101,31 @@ describe('execute(idea) - scenario mode', () => {
     const r = Reactor.create({ llm: fixedLLM({ tool: 'echo', input: { x: 1 } }) });
     r.use(echoAdapter);
     // EXPECTED
-    const sol = await r.execute(scenarioIdea('echo with meta', meta));
+    const { solution: sol } = await r.execute(scenarioIdea('echo with meta', meta));
     expect(sol.meta).toEqual(meta);
+  });
+  it('returns the Idea triplet: its schema, a new context container and the solution (DEV-1779)', async () => {
+    // SCENARIO: a scenario Idea with a MetaMessage; the LLM picks echo with {x: 1}
+    // INPUT: schema {type: object}, context [meta, input «echo the triplet»]
+    // EXPECTED: exactly {schema, context, solution: {meta, calls: [{_tool: echo, x: 1}], output: {x: 1}}}; the context is a new array
+    const meta: IdeaMeta = {
+      domain: 'reactor.test',
+      path: '/scenarios/triplet',
+      version: '1.0.0',
+      branches: ['main'],
+      createdAt: '2026-11-26T12:00:00.000Z',
+    };
+    const r = Reactor.create({ llm: fixedLLM({ tool: 'echo', input: { x: 1 } }) });
+    r.use(echoAdapter);
+    const idea = scenarioIdea('echo the triplet', meta);
+
+    const result = await r.execute(idea);
+
+    expect(result).toStrictEqual({
+      schema: { type: 'object' },
+      context: [{ type: 'meta', meta }, { type: 'input', input: 'echo the triplet' }],
+      solution: { meta, calls: [{ _tool: 'echo', x: 1 }], output: { x: 1 } },
+    });
+    expect(result.context === idea.context).toBe(false);
   });
 });

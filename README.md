@@ -71,7 +71,7 @@ const idea: Idea = {
   solution: null,
 };
 
-const solution = await reactor.execute(idea);
+const { solution } = await reactor.execute(idea); // returns { schema, context, solution }
 console.log(solution.output); // { _tool: 'echo', x: 1 }
 ```
 

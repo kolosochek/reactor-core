@@ -14,6 +14,7 @@ import type {
   Idea,
   IdeaMeta,
   Solution,
+  SolvedIdea,
   RepositoriesProvider,
   LLMProvider,
   Lesson,
@@ -40,6 +41,13 @@ export class MissingDomainError extends Error {
     this.name = 'MissingDomainError';
   }
 }
+
+/** DEV-1779 — the Idea a run returns: the input's schema, a new context container with its messages, the solution. */
+const solvedIdea = (idea: Idea, solution: Solution): SolvedIdea => ({
+  schema: idea.schema,
+  context: [...idea.context],
+  solution,
+});
 
 const FALLBACK_META = (): IdeaMeta => ({
   domain: '',
@@ -171,7 +179,7 @@ export class Reactor {
   async execute(
     idea: Idea,
     opts?: ExecOpts,
-  ): Promise<Solution> {
+  ): Promise<SolvedIdea> {
     const mode = this.detectMode(idea);
     const execOpts = opts ?? {};
     if (mode === 'direct') return this.executeDirect(idea, execOpts);
@@ -194,7 +202,7 @@ export class Reactor {
   private async executeDirect(
     idea: Idea,
     execOpts: ExecOpts,
-  ): Promise<Solution> {
+  ): Promise<SolvedIdea> {
     const dataMsg = idea.context.find(isDataMessage);
     if (dataMsg === undefined || dataMsg._call === undefined) {
       throw new Error('Direct mode requires a DataMessage with _call');
@@ -219,17 +227,17 @@ export class Reactor {
     await this.appendExperience(toolName, call, output, 'success', durationMs);
 
     const metaMsg = idea.context.find(isMetaMessage);
-    return {
+    return solvedIdea(idea, {
       meta: metaMsg?.meta ?? FALLBACK_META(),
       calls: [call],
       output,
-    };
+    });
   }
 
   private async executeBatch(
     idea: Idea,
     execOpts: ExecOpts,
-  ): Promise<Solution> {
+  ): Promise<SolvedIdea> {
     const planMsg = idea.context.find(isPlanMessage);
     if (planMsg === undefined) {
       throw new Error('Batch mode requires a PlanMessage');
@@ -286,17 +294,17 @@ export class Reactor {
     }
 
     const metaMsg = idea.context.find(isMetaMessage);
-    return {
+    return solvedIdea(idea, {
       meta: metaMsg?.meta ?? FALLBACK_META(),
       calls: executedCalls,
       output: state,
-    };
+    });
   }
 
   private async executeScenario(
     idea: Idea,
     execOpts: ExecOpts,
-  ): Promise<Solution> {
+  ): Promise<SolvedIdea> {
     if (this.domains.size === 0) throw new MissingDomainError();
 
     const inputMsg = idea.context.find(isInputMessage);
@@ -351,11 +359,11 @@ export class Reactor {
     await this.appendExperience(toolName, callInput, output, 'success', durationMs);
 
     const metaMsg = idea.context.find(isMetaMessage);
-    return {
+    return solvedIdea(idea, {
       meta: metaMsg?.meta ?? FALLBACK_META(),
       calls: [{ _tool: toolName, ...callInput }],
       output,
-    };
+    });
   }
 
   private async appendExperience(

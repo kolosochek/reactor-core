@@ -76,7 +76,7 @@ describe('execute(idea) - batch mode', () => {
       },
     };
     // EXPECTED
-    const sol = await r.execute(planIdea(planMsg));
+    const { solution: sol } = await r.execute(planIdea(planMsg));
     const out = sol.output as Record<string, unknown>;
     expect(out.sum).toEqual({ result: 5 });
     expect(out.twice).toEqual({ result: 10 });
@@ -104,7 +104,7 @@ describe('execute(idea) - batch mode', () => {
       },
     };
     // EXPECTED
-    const sol = await r.execute(planIdea(planMsg));
+    const { solution: sol } = await r.execute(planIdea(planMsg));
     const out = sol.output as Record<string, unknown>;
     expect(out.sum).toEqual({ result: 5 });
     expect(out.twice).toEqual({ result: 10 });
@@ -200,7 +200,36 @@ describe('execute(idea) - batch mode', () => {
       },
     };
     // EXPECTED
-    const sol = await r.execute(planIdea(planMsg, meta));
+    const { solution: sol } = await r.execute(planIdea(planMsg, meta));
     expect(sol.meta).toEqual(meta);
+  });
+  it('returns the Idea triplet: its schema, a new context container and the solution (DEV-1779)', async () => {
+    // SCENARIO: a batch Idea with a MetaMessage and one plan call
+    // INPUT: schema {type: object}, context [meta, plan add(4, 4) -> †state.sum]
+    // EXPECTED: exactly {schema, context, solution: {meta, calls: [the call], output: {sum: {result: 8}}}}; the context is a new array
+    const meta: IdeaMeta = {
+      domain: 'reactor.test',
+      path: '/scenarios/triplet',
+      version: '1.0.0',
+      branches: ['main'],
+      createdAt: '2026-11-26T12:00:00.000Z',
+    };
+    const r = Reactor.create({ llm: stubLLM });
+    r.use(arithAdapter);
+    const call = { _tool: 'add', _outputPath: '†state.sum', a: 4, b: 4 };
+    const planMsg: PlanMessage = {
+      type: 'plan',
+      plan: { title: 'triplet', description: '', reasoning: '', calls: [call] },
+    };
+    const idea = planIdea(planMsg, meta);
+
+    const result = await r.execute(idea);
+
+    expect(result).toStrictEqual({
+      schema: { type: 'object' },
+      context: [{ type: 'meta', meta }, planMsg],
+      solution: { meta, calls: [call], output: { sum: { result: 8 } } },
+    });
+    expect(result.context === idea.context).toBe(false);
   });
 });
