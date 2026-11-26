@@ -1,6 +1,6 @@
 # @dkolosovsky/reactor-core
 
-Pure Idea-executor: listens to incoming Ideas and returns Solutions. Bring your tools, activities, domain, and storage; this package brings the engine.
+Pure Idea-executor: takes an Idea and returns a new Idea with its solution filled. Bring your tools, activities, domain, and storage; this package brings the engine.
 
 ## Status
 
@@ -20,7 +20,7 @@ An **Idea** is an immutable, self-describing unit of work composed of three part
 - **context** - array of Messages (Meta / Input / State / Plan / Data) carrying instructions, source material, and prior results
 - **solution** - `null` until execution; then `{ meta, calls, output }`
 
-Ideas are not mutated by `execute()`.
+`execute()` returns a new Idea: the input's `schema`, a new `context` array with the same messages, and the `solution` filled. The input Idea is not mutated and keeps `solution: null`.
 
 ## Three execution modes
 

@@ -176,6 +176,11 @@ export class Reactor {
     return this.config;
   }
 
+  /**
+   * Runs the Idea in the mode its context names (direct, batch or scenario) and returns a new Idea, a `SolvedIdea`: the
+   * input's `schema`, a copy of its `context` array (the same messages, a new array) and the `solution` the run produced.
+   * The input Idea is not mutated and keeps `solution: null` (Edict 02_protocol.md:79).
+   */
   async execute(
     idea: Idea,
     opts?: ExecOpts,

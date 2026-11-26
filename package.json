@@ -1,7 +1,7 @@
 {
   "name": "@dkolosovsky/reactor-core",
   "version": "0.3.0",
-  "description": "Pure Idea-executor: listens to incoming Ideas and returns Solutions. Adapter-driven.",
+  "description": "Pure Idea-executor: takes an Idea and returns a new Idea with its solution filled. Adapter-driven.",
   "license": "MIT",
   "repository": {
     "type": "git",
